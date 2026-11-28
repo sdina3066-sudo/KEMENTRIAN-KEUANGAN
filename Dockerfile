@@ -35,8 +35,10 @@ RUN mkdir -p storage/app/public/photos bootstrap/cache database \
 ENV PORT=8000
 EXPOSE 8000
 
-# Entrypoint command: link storage, migrate, seed, cache and serve
-CMD php artisan storage:link --force && \
+# Entrypoint command: auto-setup .env, key, storage, migrations, seed, and serve
+CMD php -r "file_exists('.env') || copy('.env.example', '.env');" && \
+    php artisan key:generate --force && \
+    php artisan storage:link --force && \
     php artisan migrate --force && \
     php artisan db:seed --force && \
     php artisan serve --host=0.0.0.0 --port=${PORT:-8000}
